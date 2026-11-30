@@ -158,7 +158,7 @@ The live `/analyze` score comes from the raw (not clip-normalised) wav2vec2 audi
 
 **Scoring.** Window probabilities are smoothed over 3 windows; the clip score is the mean of the top 20% of windows. The rule was chosen after comparing max, top-20% and mean on both datasets. Windows above 0.55 are flagged and merged into segments (localisation: window AUC 0.965, mean IoU about 0.50 on LAV-DF test).
 
-**Results (clip-level AUC).** LAV-DF test: 0.992 (667 real, 444 fake-audio clips; 0.988 fake_audio, 0.996 fake_av). FakeAVCeleb, cross-dataset: 0.959 (21,544 clips, 500 speakers, 11,335 with fake audio). Both figures are slightly optimistic because the scoring rule was selected using both. FakeAVCeleb labels here are fake-audio only (clips with fake video but genuine audio count as real). With any-modality labels (fake video or fake audio counts as fake) the same audio model scores about 0.76 on a held-out speaker half, because it does not detect video-only manipulation.
+**Results (clip-level AUC).** LAV-DF test: 0.992 (667 real, 444 fake-audio clips; 0.988 fake_audio, 0.996 fake_av). FakeAVCeleb, cross-dataset: 0.959 (21,544 clips, 500 speakers, 11,335 with fake audio). Both figures are slightly optimistic because the scoring rule was selected using both. FakeAVCeleb labels here are fake-audio only (clips with fake video but genuine audio count as real). With any-modality labels (fake video or fake audio counts as fake) the score is lower, because the audio model does not detect video-only manipulation.
 
 **Operating points (top-20% score).** Thresholds were chosen on FakeAVCeleb speaker-half A and reported on the untouched half B and on LAV-DF test (real flagged / fake flagged):
 
