@@ -132,14 +132,14 @@ Scripts: `prepare_transfer.py`, `extract_fakeav_embeddings.py`, `evaluate_fakeav
 
 - Held-out speaker split of LAV-DF (FakeAVCeleb transfer is done, see above).
 - Evaluate on a third, independent dataset (a different synthesis system) for a clean held-out number.
-- Add a video or cross-modal model so video-only manipulations are scored.
+- Build a video or cross-modal model that generalises across datasets (the current video and lip-sync models are experimental and do not transfer).
 - Replace whole-face CLIP with mouth-crop features (SyncNet or AV-HuBERT) so the sync model has real mouth-shape signal.
 - Test the ESCALATE and invalid-signature paths on more real C2PA manifests.
 
 ## Limitations and operating points
 
 - **Audio-only score.** The detection score comes from a wav2vec2-embedding classifier on the audio track. Video and lip-sync are not part of the score, so video-only fakes will not be caught.
-- **Single training source.** Trained on LAV-DF only. Clip-level AUC is 0.992 on the LAV-DF test split and 0.959 on FakeAVCeleb (cross-dataset), so expect lower performance on other synthesis systems and recording conditions.
+- **Single training source.** Trained on LAV-DF only. Clip-level AUC is 0.992 on the LAV-DF test split and 0.959 on FakeAVCeleb (cross-dataset), so expect lower performance on other synthesis systems and recording conditions. The FakeAVCeleb figure is an upper bound: encoding shortcuts inflate it (metadata alone gives AUC 0.993 for fake vs real audio), so see the cross-dataset section above before reading it as evidence of transfer.
 - **Thresholds are dataset-specific operating points, not calibrated probabilities.** SUSPECT = 0.38 and FAKE = 0.55 on the top-20%-window mean score, chosen on FakeAVCeleb speaker-half A. The suspect threshold flags about 6% of real clips on both FakeAVCeleb half B and LAV-DF test, and catches 81% (FakeAVCeleb) and 96% (LAV-DF) of fakes. The fake threshold flags about 2% of real clips on FakeAVCeleb and under 1% on LAV-DF, and catches about 55% of fakes on FakeAVCeleb half B and 75% on LAV-DF (measured at 0.557, within rounding of 0.55).
 - **Base rates matter.** A ~6% false-alarm rate is acceptable on a balanced evaluation set, but if most real-world uploads are genuine, most "suspect" flags will be false alarms.
 - **Latency.** The first request loads the model (about 5-11 s, longer on a cold download); afterwards about 0.3 s per clip on an M-series Mac.
