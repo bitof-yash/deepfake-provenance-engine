@@ -156,7 +156,7 @@ The live `/analyze` score comes from the raw (not clip-normalised) wav2vec2 audi
 
 **Intended use.** Research prototype for flagging synthetic or spliced speech in short video clips and routing them with C2PA provenance into a trust decision. Not for forensic, legal or moderation decisions.
 
-**Model.** wav2vec2-base (facebook/wav2vec2-base, pinned revision 0b5b8e8) frame embeddings, mean-pooled into 0.25 s windows, then a StandardScaler and logistic regression (file `backend/models/audio_window.joblib`). Trained on the LAV-DF train split only, at most 120,000 windows; FakeAVCeleb was never used for training (recorded in `metadata.json`). Audio only: video and lip-sync are not part of the score.
+**Model.** wav2vec2-base (facebook/wav2vec2-base, pinned revision 0b5b8e8) frame embeddings, mean-pooled into 0.25 s windows, then a StandardScaler and logistic regression (file `backend/models/audio_window.joblib`). Trained on the LAV-DF train split only, at most 120,000 windows; FakeAVCeleb was never used for training this audio model. Audio only: video and lip-sync are not part of the score.
 
 **Scoring.** Window probabilities are smoothed over 3 windows; the clip score is the mean of the top 20% of windows. The rule was chosen after comparing max, top-20% and mean on both datasets. Windows above 0.55 are flagged and merged into segments (localisation: window AUC 0.965, mean IoU about 0.50 on LAV-DF test).
 
