@@ -1,3 +1,4 @@
+import pathlib
 """End-to-end analysis pipeline: media -> modality scores -> fusion -> provenance -> routing."""
 from . import (audio_analysis, clipmodel, config, embedmodel, fusion, videomodel, lipsync, syncmodel, media, provenance, routing,
                video_analysis)
@@ -97,6 +98,16 @@ def analyze_file(path: str, filename: str) -> dict:
                          "~0.93 on held-out FakeAVCeleb speakers, ~0.5 across datasets): low confidence, not used in the detection score or routing")
     except Exception as exc:
         notes.append(f"Video detector failed ({type(exc).__name__}); video score omitted")
+
+    try:
+        import json as _json
+        adv = _json.loads((pathlib.Path(__file__).resolve().parent.parent / "models" / "advisory.json").read_text())
+        if (vd is not None and modalities is not None and vd["score"] >= adv["video_thr"]
+                and adv["audio_lo"] <= score < adv["audio_hi"]):
+            notes.append("Advisory (not part of the verdict): video looks unusually suspicious while the audio "
+                         "score is borderline. Video does not generalise across datasets; treat as a hint only.")
+    except Exception:
+        pass
 
     sync = None
     if vd is not None and c["audio"] is not None:
