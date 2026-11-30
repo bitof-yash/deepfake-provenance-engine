@@ -1,5 +1,5 @@
 """End-to-end analysis pipeline: media -> modality scores -> fusion -> provenance -> routing."""
-from . import (audio_analysis, clipmodel, config, embedmodel, fusion, videomodel, lipsync, media, provenance, routing,
+from . import (audio_analysis, clipmodel, config, embedmodel, fusion, videomodel, lipsync, syncmodel, media, provenance, routing,
                video_analysis)
 
 DISCLAIMER_HEURISTIC = (
@@ -85,6 +85,7 @@ def analyze_file(path: str, filename: str) -> dict:
                          "video and lip-sync are not used in the score")
 
     video_score = None
+    vd = None
     try:
         vd = videomodel.detect(path, c["info"]["duration"])
         if vd is not None:
@@ -97,10 +98,23 @@ def analyze_file(path: str, filename: str) -> dict:
     except Exception as exc:
         notes.append(f"Video detector failed ({type(exc).__name__}); video score omitted")
 
-    lip = c["lip_scores"] or []
-    for i, v in enumerate(lip):
-        if v is not None and i < len(windows):
-            windows[i]["lipsync"] = round(v, 3)
+    sync = None
+    if vd is not None and c["audio"] is not None:
+        try:
+            sync = syncmodel.detect(c["audio"], vd["emb"])
+        except Exception as exc:
+            notes.append(f"Sync model failed ({type(exc).__name__}); using heuristic lip-sync")
+    if sync is not None:
+        for i, v in enumerate(sync):
+            if i < len(windows):
+                windows[i]["lipsync"] = v
+        notes.append("Experimental lip-sync: trained audio-visual sync model (LAV-DF real clips, AUC ~0.55): "
+                     "low confidence, not used in the detection score or routing")
+    else:
+        lip = c["lip_scores"] or []
+        for i, v in enumerate(lip):
+            if v is not None and i < len(windows):
+                windows[i]["lipsync"] = round(v, 3)
 
     prov = provenance.check(path)
     route = routing.route(score, prov)
