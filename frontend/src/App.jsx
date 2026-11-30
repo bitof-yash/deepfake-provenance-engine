@@ -71,7 +71,7 @@ function Timeline({ result }) {
       <div className="timeline">
         {tracks.map(([label, key]) => (
           <div className="track" key={key}>
-            <span className="track-label">{label}{key !== "fused" && result.modalities && result.modalities[key] === false ? " (not scored)" : ""}</span>
+            <span className="track-label">{label}{key !== "fused" && result.modalities && result.modalities[key] === false ? (windows.some((w) => w[key] != null) ? " (experimental, not in verdict)" : " (not scored)") : ""}</span>
             <div className="cells" style={{ gridTemplateColumns: `repeat(${windows.length}, 1fr)` }}>
               {windows.map((w) => (
                 <div
@@ -138,6 +138,11 @@ function Results({ result, onReset }) {
           </ul>
           <p className="muted small">
             {result.filename} · {result.analyzed_seconds}s analysed · detection score {result.detection_score.toFixed(2)}
+            {result.video_score != null && (
+              <span title="CLIP face-crop model: AUC ~0.83 on LAV-DF, ~0.70 on FakeAVCeleb. Not used in the verdict.">
+                {" "}· video score {result.video_score.toFixed(2)} (experimental, low confidence)
+              </span>
+            )}
           </p>
         </div>
       </section>
@@ -151,8 +156,8 @@ function Results({ result, onReset }) {
 
       {result.modalities && !result.modalities.video && (
         <div className="callout">
-          The detection score uses audio only. Video and lip-sync were not scored, so a video-only
-          manipulation would not be flagged.
+          The detection score and verdict use audio only. Lip-sync is not scored, and any video score
+          shown is experimental and low confidence, so a video-only manipulation may not be flagged.
         </div>
       )}
 
