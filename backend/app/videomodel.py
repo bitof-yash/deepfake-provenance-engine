@@ -101,4 +101,7 @@ def detect(path: str, duration: float):
     if len(p) >= 3:
         p = np.convolve(p, np.ones(3) / 3, mode="same")
     q = np.sort(p)[::-1]
-    return {"score": float(q[: max(1, math.ceil(0.2 * len(q)))].mean()), "face_fraction": round(face_frac, 2)}
+    per = max(1, int(round(config.WINDOW_SECONDS / w)))
+    per_second = [round(float(p[k * per:(k + 1) * per].max()), 3) for k in range(math.ceil(len(p) / per))]
+    return {"score": float(q[: max(1, math.ceil(0.2 * len(q)))].mean()), "face_fraction": round(face_frac, 2),
+            "per_second": per_second}

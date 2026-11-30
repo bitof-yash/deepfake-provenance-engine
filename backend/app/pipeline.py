@@ -89,10 +89,18 @@ def analyze_file(path: str, filename: str) -> dict:
         vd = videomodel.detect(path, c["info"]["duration"])
         if vd is not None:
             video_score = round(vd["score"], 3)
+            for i, v in enumerate(vd["per_second"]):
+                if i < len(windows):
+                    windows[i]["video"] = v
             notes.append("Experimental video score (CLIP face crops, LAV-DF-trained; AUC ~0.83 on LAV-DF, "
                          "~0.70 on FakeAVCeleb): low confidence, not used in the detection score or routing")
     except Exception as exc:
         notes.append(f"Video detector failed ({type(exc).__name__}); video score omitted")
+
+    lip = c["lip_scores"] or []
+    for i, v in enumerate(lip):
+        if v is not None and i < len(windows):
+            windows[i]["lipsync"] = round(v, 3)
 
     prov = provenance.check(path)
     route = routing.route(score, prov)
