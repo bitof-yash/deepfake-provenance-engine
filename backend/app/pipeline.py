@@ -93,8 +93,8 @@ def analyze_file(path: str, filename: str) -> dict:
             for i, v in enumerate(vd["per_second"]):
                 if i < len(windows):
                     windows[i]["video"] = v
-            notes.append("Experimental video score (CLIP face crops, LAV-DF-trained; AUC ~0.83 on LAV-DF, "
-                         "~0.70 on FakeAVCeleb): low confidence, not used in the detection score or routing")
+            notes.append("Experimental video score (CLIP face crops, LAV-DF-trained; AUC ~0.69 on LAV-DF, "
+                         "~0.93 on held-out FakeAVCeleb speakers, ~0.5 across datasets): low confidence, not used in the detection score or routing")
     except Exception as exc:
         notes.append(f"Video detector failed ({type(exc).__name__}); video score omitted")
 

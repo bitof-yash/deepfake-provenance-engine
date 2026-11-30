@@ -71,7 +71,7 @@ function Timeline({ result }) {
       <div className="timeline">
         {tracks.map(([label, key]) => (
           <div className="track" key={key}>
-            <span className="track-label">{label}{key !== "fused" && result.modalities && result.modalities[key] === false ? (windows.some((w) => w[key] != null) ? (key === "lipsync" ? " (trained sync model, AUC ~0.55, not in verdict)" : " (experimental, AUC 0.70-0.83, not in verdict)") : " (not scored)") : ""}</span>
+            <span className="track-label">{label}{key !== "fused" && result.modalities && result.modalities[key] === false ? (windows.some((w) => w[key] != null) ? (key === "lipsync" ? " (trained sync model, AUC ~0.55, not in verdict)" : " (experimental, ~chance across datasets, not in verdict)") : " (not scored)") : ""}</span>
             <div className="cells" style={{ gridTemplateColumns: `repeat(${windows.length}, 1fr)` }}>
               {windows.map((w) => (
                 <div
