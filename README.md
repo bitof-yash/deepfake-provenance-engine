@@ -176,3 +176,12 @@ These are dataset-specific operating points, not calibrated probabilities. Expec
 - One synthesis system per dataset, so performance on other generators, languages and recording conditions is unknown.
 - Only the first 60 s of audio is analysed; clips under 0.5 s of audio fall back to the heuristics.
 - With a roughly 6% false-alarm rate at the suspect threshold, most flags will be false alarms if real uploads dominate.
+
+## Experimental video and lip-sync tracks
+
+- **Video score**: CLIP ViT-B/32 face-crop embeddings, logistic regression trained on LAV-DF. Clip AUC 0.83 on LAV-DF and 0.70 on FakeAVCeleb. Thresholds do not transfer: at about 5% real clips flagged it catches 37% of fakes on LAV-DF but 13% on FakeAVCeleb.
+- **Lip-sync track**: heuristic mouth-motion vs audio-envelope correlation. It has not been evaluated against any dataset.
+- Both are shown in the timeline as experimental and are **not** used in `detection_score` or routing. The verdict is audio-only.
+- No video score is returned when no face is detected.
+- A video-only fake can still raise the audio score. This comes from the encoding shortcut documented above, not from the audio model detecting the video manipulation.
+- The first request downloads wav2vec2 and CLIP (about 350 MB for CLIP).
