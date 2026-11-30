@@ -1,5 +1,5 @@
 """End-to-end analysis pipeline: media -> modality scores -> fusion -> provenance -> routing."""
-from . import (audio_analysis, clipmodel, config, embedmodel, fusion, lipsync, media, provenance, routing,
+from . import (audio_analysis, clipmodel, config, embedmodel, fusion, videomodel, lipsync, media, provenance, routing,
                video_analysis)
 
 DISCLAIMER_HEURISTIC = (
@@ -84,6 +84,16 @@ def analyze_file(path: str, filename: str) -> dict:
             notes.append("Detection from the learned wav2vec2 audio model (LAV-DF-trained, 0.25 s windows); "
                          "video and lip-sync are not used in the score")
 
+    video_score = None
+    try:
+        vd = videomodel.detect(path, c["info"]["duration"])
+        if vd is not None:
+            video_score = round(vd["score"], 3)
+            notes.append("Experimental video score (CLIP face crops, LAV-DF-trained; AUC ~0.83 on LAV-DF, "
+                         "~0.70 on FakeAVCeleb): low confidence, not used in the detection score or routing")
+    except Exception as exc:
+        notes.append(f"Video detector failed ({type(exc).__name__}); video score omitted")
+
     prov = provenance.check(path)
     route = routing.route(score, prov)
 
@@ -93,6 +103,7 @@ def analyze_file(path: str, filename: str) -> dict:
         "duration": round(c["info"]["duration"], 2),
         "analyzed_seconds": round(c["analyzed"], 2),
         "detection_score": round(score, 3),
+        "video_score": video_score,
         "modalities": modalities or {
             "video": True,
             "audio": audio_scores is not None and any(s is not None for s in audio_scores),

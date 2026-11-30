@@ -43,6 +43,7 @@ class AnalysisResult(BaseModel):
     duration: float
     analyzed_seconds: float
     detection_score: float
+    video_score: Optional[float] = None
     modalities: dict[str, bool]
     windows: list[Window]
     segments: list[Segment]
