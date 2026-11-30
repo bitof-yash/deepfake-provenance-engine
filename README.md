@@ -49,6 +49,8 @@ The routing policy covers the awkward cases:
 Code layout (all under `backend/app/`):
 - `video_analysis.py`, `audio_analysis.py`, `lipsync.py`: the original handcrafted detectors
 - `clipmodel.py`: the learned per-window model
+- `embedmodel.py`: the shipped wav2vec2 audio detector (the verdict)
+- `videomodel.py`, `syncmodel.py`: experimental video and lip-sync tracks (not in the verdict)
 - `fusion.py`: fusing window scores and merging segments
 - `provenance.py`: C2PA check via c2patool
 - `routing.py`: the trust routing policy
@@ -180,9 +182,9 @@ These are dataset-specific operating points, not calibrated probabilities. Expec
 
 ## Experimental video and lip-sync tracks
 
-- **Video score**: CLIP ViT-B/32 face-crop embeddings, logistic regression trained on LAV-DF plus half of FakeAVCeleb (class-balanced per dataset, split by speaker). Clip AUC 0.69 on LAV-DF test and 0.93 on held-out FakeAVCeleb speakers (in-domain: the model has seen that dataset's encoding). Trained on FakeAVCeleb alone it scores 0.51 on LAV-DF, so it does not transfer to unseen datasets. An advisory note (never part of the score or routing) fires when the video score is at least 0.933 and the audio score is in the borderline band 0.20-0.349. On LAV-DF the video rule alone flags 5.1% of real and 9.2% of fake clips, so treat it as a hint only.
+- **Video score**: CLIP ViT-B/32 face-crop embeddings, logistic regression trained on LAV-DF plus half of FakeAVCeleb (class-balanced per dataset, split by speaker). Clip AUC 0.69 on LAV-DF test and 0.93 on held-out FakeAVCeleb speakers (in-domain: the model has seen that dataset's encoding). Trained on FakeAVCeleb alone it scores 0.51 on LAV-DF, so it does not transfer to unseen datasets. An advisory note (never part of the score or routing) fires when the video score is at least 0.933 and the audio score is in the borderline band 0.20-0.38. On LAV-DF the video rule alone flags 5.1% of real and 9.2% of fake clips, so treat it as a hint only.
 - **Lip-sync track**: trained contrastive audio-visual sync model (`app/syncmodel.py`, `models/sync.pt`) on wav2vec2 and CLIP face embeddings, trained on real LAV-DF clips only. Clip AUC about 0.55 on LAV-DF, barely above chance, because whole-face CLIP features carry little mouth-shape information. It falls back to the mouth-motion heuristic if embeddings are unavailable.
 - Both are shown in the timeline as experimental and are **not** used in `detection_score` or routing. The verdict is audio-only.
-- When no face is detected, the video track analyses the central frame region and lip-sync is unavailable, so treat the video score as unreliable for such clips.
+- The face detectors used by the heuristics and by the video model can disagree. When the notes say no face was detected, treat any video or lip-sync score as unreliable.
 - A video-only fake can still raise the audio score. This comes from the encoding shortcut documented above, not from the audio model detecting the video manipulation.
 - The first request downloads wav2vec2 and CLIP (about 350 MB for CLIP).

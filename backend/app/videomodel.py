@@ -1,6 +1,6 @@
 """Experimental video detector: CLIP ViT-B/32 face-crop embeddings (0.25 s windows) -> logistic regression.
 
-LOW CONFIDENCE: clip AUC ~0.83 on LAV-DF but only ~0.70 on FakeAVCeleb. Reported as a separate
+LOW CONFIDENCE: trained on LAV-DF + half of FakeAVCeleb; ~0.69 AUC on LAV-DF, ~0.5 across datasets. Reported as a separate
 `video_score`; it is NOT part of detection_score or routing. Mirrors scripts/extract_embeddings.py.
 Set DFPE_VIDEO=0 to disable.
 """

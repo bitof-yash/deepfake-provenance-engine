@@ -1,5 +1,5 @@
-import pathlib
 """End-to-end analysis pipeline: media -> modality scores -> fusion -> provenance -> routing."""
+import pathlib
 from . import (audio_analysis, clipmodel, config, embedmodel, fusion, videomodel, lipsync, syncmodel, media, provenance, routing,
                video_analysis)
 
